@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IFNode — Intent Fidelity Medium v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #13151c;
+    --surface2: #1c1f2b;
+    --border: #2a2d3e;
+    --accent: #5ee7c8;
+    --accent2: #7c6af5;
+    --accent3: #f5c46a;
+    --text: #e8eaf0;
+    --text-dim: #7a7f99;
+    --text-muted: #4a4f6a;
+    --danger: #f26b6b;
+    --warn: #f5c46a;
+    --info: #6ac8f5;
+    --radius: 12px;
+    --radius-sm: 6px;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+    --tone-calm: #6ac8f5;
+    --tone-warm: #f5a46a;
+    --tone-neutral: #a0a5c0;
+    --tone-tense: #f5c46a;
+    --tone-harsh: #f26b6b;
+    --tone-sad: #8898d4;
+    --tone-fearful: #d468f5;
+    --tone-joyful: #5ee7c8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  .navbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .navbar-title { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; }
+  .navbar-subtitle { font-size: 10px; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+  .nav-btn {
+    background: none; border: none; color: var(--accent); font-family: var(--sans);
+    font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 10px;
+    border-radius: var(--radius-sm); letter-spacing: 0.03em;
+  }
+  .nav-btn:active { background: rgba(94,231,200,0.1); }
+
+  .content { flex: 1; overflow-y: auto; padding: 16px; }
+  .content-np { flex: 1; overflow-y: auto; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: var(--radius); border: none;
+    font-family: var(--sans); font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em;
+    -webkit-appearance: none; appearance: none;
+  }
+  .btn-primary { background: var(--accent); color: #0b0c10; }
+  .btn-primary:active { transform: scale(0.97); opacity: 0.9; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:active { background: var(--border); }
+  .btn-ghost { background: none; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-ghost:active { background: rgba(94,231,200,0.1); }
+  .btn-danger { background: rgba(242,107,107,0.15); color: var(--danger); border: 1px solid rgba(242,107,107,0.3); }
+  .btn-full { width: 100%; }
+  .btn-sm { padding: 8px 14px; font-size: 12px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+  }
+
+  .home-header {
+    padding: 24px 18px 16px;
+    background: linear-gradient(160deg, #0f1220 0%, #0b0c10 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
+  .brand-logo {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: white; letter-spacing: -1px;
+    box-shadow: 0 4px 16px rgba(124,106,245,0.4);
+  }
+  .brand-text h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-text p { font-size: 11px; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+  .home-tagline {
+    font-size: 12px; color: var(--text-dim); font-family: var(--mono);
+    line-height: 1.5; background: rgba(94,231,200,0.06); border: 1px solid rgba(94,231,200,0.15);
+    border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 12px;
+  }
+  .engine-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(124,106,245,0.15); border: 1px solid rgba(124,106,245,0.35);
+    border-radius: 20px; padding: 4px 12px; font-size: 11px;
+    font-family: var(--mono); color: var(--accent2); margin-top: 10px;
+    letter-spacing: 0.06em;
+  }
+  .engine-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  .home-actions { display: flex; gap: 10px; padding: 16px 18px; flex-wrap: wrap; }
+  .artifact-list { padding: 0 16px 16px; }
+  .artifact-empty {
+    text-align: center; padding: 48px 24px; color: var(--text-muted);
+    font-size: 14px; line-height: 1.6;
+  }
+  .artifact-empty .empty-icon { font-size: 40px; margin-bottom: 16px; opacity: 0.5; }
+  .artifact-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 10px;
+    cursor: pointer; transition: border-color 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .artifact-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--accent); border-radius: 2px 0 0 2px;
+  }
+  .artifact-item:active { border-color: var(--accent); }
+  .artifact-item-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .artifact-item-date { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+  .artifact-item-preview { font-size: 12px; color: var(--text-dim); margin-top: 8px; line-height: 1.4; }
+  .artifact-item-meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px; font-family: var(--mono); padding: 3px 8px;
+    border-radius: 20px; letter-spacing: 0.06em; font-weight: 700;
+  }
+  .badge-intent { background: rgba(124,106,245,0.2); color: var(--accent2); border: 1px solid rgba(124,106,245,0.3); }
+  .badge-tone { background: rgba(94,231,200,0.1); color: var(--accent); border: 1px solid rgba(94,231,200,0.2); }
+  .badge-audience { background: rgba(245,196,106,0.1); color: var(--warn); border: 1px solid rgba(245,196,106,0.2); }
+
+  .form-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 8px; display: block;
+  }
+  .form-group { margin-bottom: 20px; }
+  .textarea {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: var(--mono);
+    font-size: 13px; line-height: 1.6; padding: 14px; resize: none;
+    outline: none; transition: border-color 0.15s;
+    -webkit-appearance: none; appearance: none;
+  }
+  .textarea:focus { border-color: var(--accent); }
+  .textarea::placeholder { color: var(--text-muted); }
+  .select {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); color: var(--text); font-family: var(--sans);
+    font-size: 14px; padding: 12px 14px; outline: none;
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7f99' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+  }
+  .char-count { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 6px; font-family: var(--mono); }
+
+  .intent-snapshot {
+    background: linear-gradient(135deg, rgba(124,106,245,0.15), rgba(94,231,200,0.08));
+    border: 1px solid rgba(124,106,245,0.3);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+  }
+  .snapshot-label {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-dim); font-family: var(--mono); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .snapshot-text { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--text); }
+  .snapshot-conf { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .conf-label { font-size: 10px; color: var(--text-dim); font-family: var(--mono); }
+
+  /* Unspoken concerns block */
+  .unspoken-block {
+    background: rgba(124,106,245,0.06);
+    border: 1px solid rgba(124,106,245,0.2);
+    border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+  }
+  .unspoken-label {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent2); font-family: var(--mono); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .unspoken-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 8px 0; border-bottom: 1px solid rgba(42,45,62,0.6);
+  }
+  .unspoken-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .unspoken-conf { font-size: 16px; flex-shrink: 0; }
+  .unspoken-text { font-size: 12px; color: var(--text-dim); font-family: var(--mono); line-height: 1.5; flex: 1; }
+
+  .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    flex: 1; padding: 12px 4px; font-size: 12px; font-weight: 700;
+    font-family: var(--sans); letter-spacing: 0.06em; text-transform: uppercase;
+    background: none; border: none; color: var(--text-dim); cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.15s;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .message-render {
+    padding: 16px; line-height: 1.9; min-height: 200px;
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .token { display: inline; cursor: pointer; border-radius: 3px; transition: background 0.1s; padding: 1px 0; }
+  .phrase-tap {
+    display: inline; cursor: pointer; border-radius: 4px;
+    padding: 2px 0; transition: all 0.15s;
+  }
+  .phrase-tap:active { opacity: 0.7; }
+
+  .speech-badge {
+    display: inline-block; font-size: 8px; font-family: var(--mono);
+    padding: 1px 5px; border-radius: 3px; vertical-align: middle;
+    margin-left: 3px; font-weight: 700; letter-spacing: 0.05em;
+    background: rgba(124,106,245,0.2); color: var(--accent2);
+    border: 1px solid rgba(124,106,245,0.3);
+  }
+
+  .conf-circle { font-size: 14px; line-height: 1; }
+  .conf-circle.c0 { color: var(--text-muted); }
+  .conf-circle.c1 { color: var(--text-dim); }
+  .conf-circle.c2 { color: var(--accent3); }
+  .conf-circle.c3 { color: var(--accent); }
+  .conf-circle.c4 { color: var(--accent2); }
+
+  .warning-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(245,196,106,0.1); border: 1px solid rgba(245,196,106,0.25);
+    border-radius: 4px; padding: 3px 8px; font-size: 10px; font-family: var(--mono);
+    color: var(--warn); margin: 2px;
+  }
+  .warning-chip.dismissed { opacity: 0.4; text-decoration: line-through; }
+
+  .analysis-meta-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .risk-bar {
+    height: 3px; border-radius: 2px; margin-top: 4px;
+    background: linear-gradient(to right, var(--accent), var(--warn), var(--danger));
+    opacity: 0.6;
+  }
+
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(11,12,16,0.75);
+    backdrop-filter: blur(4px); z-index: 200; align-items: flex-end;
+  }
+  .overlay.open { display: flex; }
+  .inspector-sheet {
+    width: 100%; background: var(--surface);
+    border-radius: 20px 20px 0 0; border-top: 1px solid var(--border);
+    max-height: 82vh; overflow-y: auto;
+    animation: slideUp 0.25s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .sheet-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 0; }
+  .sheet-title { font-size: 16px; font-weight: 700; padding: 16px 18px 8px; }
+  .sheet-original {
+    margin: 0 18px 16px; padding: 12px;
+    background: var(--bg); border-radius: var(--radius-sm);
+    border: 1px solid var(--border); font-family: var(--mono);
+    font-size: 12px; line-height: 1.5; color: var(--text-dim);
+  }
+  .sheet-original-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); font-family: var(--mono); margin-bottom: 6px; }
+  .sheet-body { padding: 0 18px 24px; }
+  .meta-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .meta-row:last-child { border-bottom: none; }
+  .meta-key { font-size: 11px; color: var(--text-dim); font-family: var(--mono); flex: 1; }
+  .meta-val { font-size: 12px; font-weight: 600; flex: 2; text-align: right; }
+  .editable-val {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 4px 8px; font-family: var(--mono);
+    font-size: 11px; color: var(--text); width: 100%; outline: none;
+  }
+  .editable-val:focus { border-color: var(--accent); }
+  .edit-row { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .edit-row label { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+  .disclaimer-box {
+    background: rgba(124,106,245,0.08); border: 1px solid rgba(124,106,245,0.2);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    font-size: 11px; color: var(--text-dim); font-family: var(--mono);
+    line-height: 1.5; margin-bottom: 16px;
+  }
+
+  .settings-section { margin-bottom: 24px; }
+  .settings-section-title {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-dim); font-family: var(--mono);
+    margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .settings-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(42,45,62,0.5); }
+  .settings-row-label { font-size: 14px; font-weight: 500; }
+  .settings-row-sub { font-size: 11px; color: var(--text-dim); font-family: var(--mono); margin-top: 2px; }
+  .slider {
+    -webkit-appearance: none; appearance: none;
+    width: 140px; height: 4px; background: var(--border); border-radius: 2px; outline: none;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--accent); border-radius: 50%; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(94,231,200,0.4);
+  }
+
+  .bottom-nav {
+    display: flex; background: var(--surface); border-top: 1px solid var(--border);
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom)); position: sticky;
+    bottom: 0; z-index: 100;
+  }
+  .bottom-nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 8px; background: none; border: none; cursor: pointer;
+    color: var(--text-muted); font-family: var(--sans); font-size: 10px;
+    font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; transition: color 0.15s;
+  }
+  .bottom-nav-btn.active { color: var(--accent); }
+  .bottom-nav-btn svg { width: 22px; height: 22px; }
+
+  .toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 10px 20px;
+    font-size: 13px; font-family: var(--mono); color: var(--text);
+    z-index: 1000; opacity: 0; transition: opacity 0.3s;
+    white-space: nowrap; max-width: 80vw; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; }
+
+  .loading-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(11,12,16,0.92);
+    z-index: 300; align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+  }
+  .loading-overlay.open { display: flex; }
+  .spinner {
+    width: 44px; height: 44px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-family: var(--mono); font-size: 13px; color: var(--text-dim); }
+  .loading-steps { font-family: var(--mono); font-size: 11px; color: var(--text-muted); text-align: center; line-height: 1.8; }
+
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .info-text { font-size: 12px; color: var(--text-dim); font-family: var(--mono); line-height: 1.5; }
+  .pull-quote {
+    border-left: 3px solid var(--accent); padding-left: 12px; margin: 16px 0;
+    font-size: 12px; color: var(--text-dim); font-family: var(--mono); line-height: 1.5; font-style: italic;
+  }
+
+  /* LLM indicator badge on analysis */
+  .llm-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 9px; font-family: var(--mono); color: var(--accent2);
+    background: rgba(124,106,245,0.1); border: 1px solid rgba(124,106,245,0.25);
+    border-radius: 10px; padding: 2px 8px; letter-spacing: 0.06em;
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Analyzing intent fidelity…</div>
+  <div class="loading-steps" id="loadingSteps">Sending to Claude for deep analysis<br>Parsing tone · intent · unspoken concerns</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Inspector Modal -->
+<div class="overlay" id="inspectorOverlay" onclick="closeInspector(event)">
+  <div class="inspector-sheet" id="inspectorSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="inspectorTitle">Segment Inspector</div>
+    <div class="disclaimer-box">
+      ⚠ IFMedium does not read minds. Interpretations are hypotheses under uncertainty. Confidence indicates confidence in interpretation, not correctness. All inferences can be overridden.
+    </div>
+    <div class="sheet-original">
+      <div class="sheet-original-label">Original Text (Preserved Unchanged)</div>
+      <div id="inspectorOriginal"></div>
+    </div>
+    <div class="sheet-body" id="inspectorBody"></div>
+  </div>
+</div>
+
+<!-- SCREEN 1: HOME -->
+<div class="screen active" id="screen-home">
+  <div class="home-header">
+    <div class="brand">
+      <div class="brand-logo">IF</div>
+      <div class="brand-text">
+        <h1>IFNode</h1>
+        <p>Intent Fidelity Medium v5</p>
+      </div>
+    </div>
+    <div class="home-tagline">
+      "Many conflicts cannot be solved by better arguments,<br>only by better representations."
+    </div>
+    <div class="engine-badge">
+      <div class="engine-dot"></div>
+      Claude LLM Engine — Live
+    </div>
+  </div>
+  <div class="home-actions">
+    <button class="btn btn-primary" onclick="showScreen('screen-new')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Analysis
+    </button>
+    <button class="btn btn-secondary btn-sm" onclick="importJSON()">↑ Import</button>
+    <button class="btn btn-secondary btn-sm" onclick="exportAll()">↓ Export</button>
+  </div>
+  <div class="artifact-list" id="artifactList"></div>
+</div>
+
+<!-- SCREEN 2: NEW ANALYSIS -->
+<div class="screen" id="screen-new">
+  <div class="navbar">
+    <button class="nav-btn" onclick="showScreen('screen-home')">← Back</button>
+    <div>
+      <div class="navbar-title">New Analysis</div>
+    </div>
+    <div style="width:60px"></div>
+  </div>
+  <div class="content">
+    <div class="pull-quote">
+      Original text is preserved unchanged. All interpretations exist as a separate layer. You control the final reading.
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message to Analyze</label>
+      <textarea class="textarea" id="messageInput" rows="10"
+        placeholder="Paste or type any message here — an email, text, conversation excerpt, statement…"
+        oninput="updateCharCount(this)"></textarea>
+      <div class="char-count"><span id="charCount">0</span> / 2000 characters</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Audience Context (Optional)</label>
+      <select class="select" id="audienceType">
+        <option value="">— Select Context —</option>
+        <option value="personal">Personal / Relationship</option>
+        <option value="family">Family</option>
+        <option value="business">Business / Work</option>
+        <option value="legal">Legal</option>
+        <option value="medical">Medical</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="runAnalysis()" id="analyzeBtn">
+      ◎ Analyze with Claude
+    </button>
+    <div style="height:10px"></div>
+    <button class="btn btn-secondary btn-full" onclick="loadDemo()">Load Demo Message</button>
+    <div style="height:24px"></div>
+  </div>
+</div>
+
+<!-- SCREEN 3: ANALYSIS -->
+<div class="screen" id="screen-analysis">
+  <div class="navbar">
+    <button class="nav-btn" onclick="showScreen('screen-home')">← Home</button>
+    <div>
+      <div class="navbar-title">Analysis</div>
+      <div class="navbar-subtitle" id="analysisAudience"></div>
+    </div>
+    <button class="nav-btn" onclick="saveArtifact()">Save ✓</button>
+  </div>
+  <div class="content-np" id="analysisContent">
+    <div style="padding:16px">
+      <div class="intent-snapshot" id="intentSnapshot"></div>
+      <div id="unspokenBlock"></div>
+      <div class="analysis-meta-bar" id="analysisMetaBar"></div>
+    </div>
+    <div class="tabs" id="analysisTabs">
+      <button class="tab-btn active" data-tab="raw" onclick="switchTab('raw')">Raw</button>
+      <button class="tab-btn" data-tab="tone" onclick="switchTab('tone')">Tone</button>
+      <button class="tab-btn" data-tab="intent" onclick="switchTab('intent')">Intent</button>
+      <button class="tab-btn" data-tab="risk" onclick="switchTab('risk')">Risk</button>
+    </div>
+    <div style="padding:16px">
+      <div class="message-render" id="messageRender"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 4: SETTINGS -->
+<div class="screen" id="screen-settings">
+  <div class="navbar">
+    <div style="width:60px"></div>
+    <div class="navbar-title">Settings</div>
+    <div style="width:60px"></div>
+  </div>
+  <div class="content">
+    <div class="settings-section">
+      <div class="settings-section-title">Visual</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">Visual Intensity</div>
+          <div class="settings-row-sub">Scales font size & color saturation</div>
+        </div>
+        <input type="range" class="slider" id="intensitySlider" min="0" max="100" value="70"
+          oninput="updateIntensity(this.value)">
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Intensity Value</div></div>
+        <span id="intensityVal" style="font-family:var(--mono);font-size:14px;color:var(--accent)">70%</span>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Analyzer Engine</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">Provider</div>
+          <div class="settings-row-sub">Real LLM — claude-sonnet-4</div>
+        </div>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--accent)">● LIVE</span>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">Analysis Depth</div>
+          <div class="settings-row-sub">Tone · Intent · Unspoken Concerns</div>
+        </div>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--accent2)">FULL</span>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">Data</div>
+      <button class="btn btn-ghost btn-full" onclick="exportAll()" style="margin-bottom:10px">↓ Export All Artifacts as JSON</button>
+      <button class="btn btn-secondary btn-full" onclick="importJSON()" style="margin-bottom:10px">↑ Import JSON</button>
+      <button class="btn btn-danger btn-full" onclick="clearAll()">⚠ Clear All Data</button>
+    </div>
+    <div class="settings-section">
+      <div class="settings-section-title">About</div>
+      <div class="info-text">
+        IFNode — Intent Fidelity Medium Node v5<br>
+        Schema: IFArtifact-0.2<br>
+        Engine: Claude LLM (live)<br>
+        Analysis: Tone · Intent · Unspoken Concerns · Confidence<br><br>
+        <em>"IFMedium does not read minds. Interpretations are probabilistic hypotheses, always editable by the user."</em>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <button class="bottom-nav-btn active" id="nav-home" onclick="showScreen('screen-home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/></svg>
+    Home
+  </button>
+  <button class="bottom-nav-btn" id="nav-analysis" onclick="showScreen('screen-analysis')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    Analysis
+  </button>
+  <button class="bottom-nav-btn" id="nav-settings" onclick="showScreen('screen-settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 2 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    Settings
+  </button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let state = {
+  currentScreen: 'screen-home',
+  currentArtifact: null,
+  currentTab: 'raw',
+  visualIntensity: 70,
+  artifacts: {},
+  artifactIndex: [],
+  inspectorSegment: null,
+  editedOverrides: {}
+};
+
+const CONF_CIRCLES = ['○', '◔', '◑', '◕', '●'];
+const TONE_COLORS = {
+  calm: '#6ac8f5', warm: '#f5a46a', neutral: '#a0a5c0',
+  tense: '#f5c46a', harsh: '#f26b6b', sad: '#8898d4',
+  fearful: '#d468f5', joyful: '#5ee7c8'
+};
+const SPEECH_ACTS = ['Observe','Interpret','Feel','Need','Request','Boundary','Warn','Repair','Commit','Question','Correct','Accuse','Defend','Reflect','Uncertain'];
+
+// ═══════════════════════════════════════════════════════════
+// CLAUDE LLM ANALYSIS ENGINE
+// ═══════════════════════════════════════════════════════════
+
+const LLM_SYSTEM_PROMPT = `You are the IFMedium analysis engine. Your role is to analyze human messages for intent fidelity — surfacing tone, intent, speech acts, unspoken concerns, and confidence — to help people communicate with more clarity and less distortion.
+
+CRITICAL RULES:
+- You do NOT claim to read minds. All inferences are probabilistic hypotheses.
+- Confidence scores reflect certainty of interpretation, NOT correctness.
+- You are non-authoritative. The human user retains full control and can override every interpretation.
+- Present inferences with epistemic humility.
+
+You will receive a message and optional audience context. You must respond ONLY with a valid JSON object — no preamble, no markdown, no explanation outside the JSON.
+
+Return this exact structure:
+{
+  "intentSnapshot": {
+    "text": "A 1-2 sentence probabilistic summary of the message's primary communicative function. Start with 'This message likely...'",
+    "dominantTone": "one of: calm|warm|neutral|tense|harsh|sad|fearful|joyful",
+    "dominantAct": "one of: Observe|Interpret|Feel|Need|Request|Boundary|Warn|Repair|Commit|Question|Correct|Accuse|Defend|Reflect|Uncertain",
+    "confidenceBucket": 0-4,
+    "forcefulness": "low|med|high"
+  },
+  "unspokenConcerns": [
+    {
+      "text": "A specific unspoken concern, need, or fear that may underlie the surface message",
+      "confidenceBucket": 0-4,
+      "category": "one of: fear|need|boundary|assumption|hope|grievance"
+    }
+  ],
+  "segments": [
+    {
+      "text": "exact sentence or phrase from original message",
+      "tone": "calm|warm|neutral|tense|harsh|sad|fearful|joyful",
+      "dominantSpeechAct": "one of the SPEECH_ACTS",
+      "speechActs": ["array", "of", "applicable", "acts"],
+      "certaintyBucket": 0-4,
+      "intensity": "low|med|high",
+      "forcefulness": "low|med|high",
+      "clarity": "low|med|high",
+      "escalationRisk": "low|med|high",
+      "intentSummary": "Brief phrase: what this segment does communicatively",
+      "warnings": [
+        {
+          "code": "ambiguous_phrasing|emotionally_loaded_wording|hidden_assumption|escalation_signal|contradictory_intent",
+          "explanation": "Specific explanation of the flag for this text",
+          "severity": "info|warn|critical"
+        }
+      ]
+    }
+  ],
+  "documentMeta": {
+    "dominantTone": "overall tone",
+    "overallEscalationRisk": "low|med|high",
+    "clarityScore": "low|med|high",
+    "totalFlags": 0
+  }
+}
+
+TONE DEFINITIONS:
+- calm: measured, low-affect, composed
+- warm: affectionate, appreciative, caring
+- neutral: informational, flat affect
+- tense: urgent, pressured, strained
+- harsh: aggressive, contemptuous, attacking
+- sad: grieving, disappointed, deflated
+- fearful: anxious, worried, threatened
+- joyful: excited, delighted, celebratory
+
+CONFIDENCE SCALE (0-4):
+0 = Very Low — multiple plausible interpretations, minimal signal
+1 = Low — weak signal, significant ambiguity
+2 = Moderate — reasonable inference, some ambiguity remains
+3 = High — strong signal, minor alternative interpretations possible
+4 = Very High — unambiguous, explicit signal
+
+UNSPOKEN CONCERNS: These are what the sender may NOT be saying explicitly but what likely underlies the message. 2-4 concerns is ideal. These are the KEY insight of IFMedium — what's underneath the surface text.
+
+IMPORTANT: Segment the message into natural phrases/sentences. Each segment should map to actual text from the original message. Include 3-8 segments for typical messages.`;
+
+async function callClaudeAnalysis(text, audienceContext) {
+  const audienceNote = audienceContext ? `\nAudience context: ${audienceContext}` : '';
+  const userMessage = `Analyze this message for intent fidelity:${audienceNote}\n\n---\n${text}\n---`;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system: LLM_SYSTEM_PROMPT,
+      messages: [{ role: "user", content: userMessage }]
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  const rawText = data.content
+    .filter(b => b.type === 'text')
+    .map(b => b.text)
+    .join('');
+
+  // Strip any accidental markdown fences
+  const clean = rawText.replace(/```json|```/g, '').trim();
+  return JSON.parse(clean);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RUN ANALYSIS
+// ═══════════════════════════════════════════════════════════
+async function runAnalysis() {
+  const text = document.getElementById('messageInput').value.trim();
+  if (!text) { showToast('Please enter a message first.'); return; }
+  if (text.length < 10) { showToast('Message too short to analyze.'); return; }
+
+  const audience = document.getElementById('audienceType').value;
+  const audienceLabels = {personal:'Personal',family:'Family',business:'Business',legal:'Legal',medical:'Medical'};
+
+  document.getElementById('loadingOverlay').classList.add('open');
+  document.getElementById('loadingText').textContent = 'Sending to Claude…';
+  document.getElementById('loadingSteps').textContent = 'Analyzing tone · intent · unspoken concerns\nBuilding intent fidelity map…';
+
+  try {
+    const llmResult = await callClaudeAnalysis(text, audienceLabels[audience] || '');
+
+    // Build artifact from LLM result
+    const artifact = {
+      artifactId: uuid(),
+      version: 'IFArtifact-0.2',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      sourceType: 'message',
+      audienceType: audience || undefined,
+      originalText: text,
+      segments: buildSegmentsFromLLM(llmResult.segments, text),
+      unspokenConcerns: llmResult.unspokenConcerns || [],
+      analysis: {
+        intentSnapshot: llmResult.intentSnapshot,
+        documentMeta: llmResult.documentMeta
+      },
+      userOverrides: {},
+      provenance: { analyzerProvider: 'claude-llm', analyzerVersion: 'claude-sonnet-4', analyzedAt: new Date().toISOString() }
+    };
+
+    state.currentArtifact = artifact;
+    state.currentTab = 'raw';
+    state.editedOverrides = {};
+    document.getElementById('loadingOverlay').classList.remove('open');
+    showScreen('screen-analysis');
+    renderAnalysis();
+
+  } catch(err) {
+    document.getElementById('loadingOverlay').classList.remove('open');
+    console.error('LLM Analysis error:', err);
+    showToast('Analysis error — check connection. ' + err.message);
+  }
+}
+
+// Convert LLM segment array into the established IFNode segment schema
+function buildSegmentsFromLLM(llmSegments, originalText) {
+  if (!llmSegments || !Array.isArray(llmSegments)) return [];
+
+  return llmSegments.map(seg => ({
+    id: uuid(),
+    type: 'sentence',
+    text: seg.text || '',
+    children: buildPhraseChildren(seg, originalText),
+    meta: {
+      tone: seg.tone || 'neutral',
+      dominantSpeechAct: seg.dominantSpeechAct || 'Observe',
+      speechActs: seg.speechActs || [seg.dominantSpeechAct || 'Observe'],
+      certaintyBucket: seg.certaintyBucket ?? 2,
+      confidenceBucket: seg.certaintyBucket ?? 2,
+      intensity: seg.intensity || 'low',
+      forcefulness: seg.forcefulness || 'low',
+      clarity: seg.clarity || 'med',
+      escalationRisk: seg.escalationRisk || 'low',
+      intentSummary: seg.intentSummary || '',
+      warnings: (seg.warnings || []).map(w => ({
+        code: w.code || 'ambiguous_phrasing',
+        explanation: w.explanation || '',
+        severity: w.severity || 'info'
+      }))
+    }
+  }));
+}
+
+// Build phrase children from a sentence segment (single phrase per sentence for LLM output)
+function buildPhraseChildren(seg, originalText) {
+  return [{
+    id: uuid(),
+    type: 'phrase',
+    text: seg.text || '',
+    tokens: tokenize(seg.text || ''),
+    meta: {
+      tone: seg.tone || 'neutral',
+      dominantSpeechAct: seg.dominantSpeechAct || 'Observe',
+      speechActs: seg.speechActs || ['Observe'],
+      certaintyBucket: seg.certaintyBucket ?? 2,
+      confidenceBucket: seg.certaintyBucket ?? 2,
+      intensity: seg.intensity || 'low',
+      forcefulness: seg.forcefulness || 'low',
+      clarity: seg.clarity || 'med',
+      escalationRisk: seg.escalationRisk || 'low',
+      intentSummary: seg.intentSummary || '',
+      warnings: (seg.warnings || [])
+    }
+  }];
+}
+
+function tokenize(text) {
+  return (text.match(/\S+/g) || []).map(t => ({
+    id: uuid(),
+    text: t,
+    meta: { emotionallyLoaded: false, ambiguous: false }
+  }));
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER ANALYSIS SCREEN
+// ═══════════════════════════════════════════════════════════
+function renderAnalysis() {
+  const art = state.currentArtifact;
+  if (!art) return;
+
+  const audMap = {personal:'Personal',family:'Family',business:'Business',legal:'Legal',medical:'Medical'};
+  document.getElementById('analysisAudience').textContent = art.audienceType ? audMap[art.audienceType] : '';
+
+  const snap = art.analysis.intentSnapshot;
+
+  // Intent snapshot
+  document.getElementById('intentSnapshot').innerHTML = `
+    <div class="snapshot-label">
+      <span>◎</span> Intent Snapshot
+      <span class="llm-badge">● Claude LLM</span>
+      <span style="color:var(--text-muted);font-size:9px;margin-left:4px">(inferred, not certain)</span>
+    </div>
+    <div class="snapshot-text">${escHtml(snap.text)}</div>
+    <div class="snapshot-conf">
+      <span class="conf-circle c${snap.confidenceBucket}">${CONF_CIRCLES[snap.confidenceBucket]}</span>
+      <span class="conf-label">Confidence: ${['Very Low','Low','Moderate','High','Very High'][snap.confidenceBucket]}</span>
+      <span style="margin-left:12px;font-size:10px;font-family:var(--mono);color:${TONE_COLORS[snap.dominantTone]||'#a0a5c0'}">◆ ${snap.dominantTone}</span>
+    </div>
+  `;
+
+  // Unspoken concerns — the KEY feature
+  const concerns = art.unspokenConcerns || [];
+  const unspokenEl = document.getElementById('unspokenBlock');
+  if (concerns.length > 0) {
+    const catColors = {
+      fear: '#d468f5', need: '#5ee7c8', boundary: '#f26b6b',
+      assumption: '#f5c46a', hope: '#6ac8f5', grievance: '#f5a46a'
+    };
+    unspokenEl.innerHTML = `
+      <div class="unspoken-block">
+        <div class="unspoken-label">◈ Unspoken Concerns <span style="color:var(--text-muted);font-size:9px;margin-left:4px">(what may lie beneath the surface)</span></div>
+        ${concerns.map(c => `
+          <div class="unspoken-item">
+            <span class="unspoken-conf conf-circle c${c.confidenceBucket}">${CONF_CIRCLES[c.confidenceBucket]}</span>
+            <div style="flex:1">
+              <div style="font-size:9px;font-family:var(--mono);color:${catColors[c.category]||'#7a7f99'};margin-bottom:3px;letter-spacing:0.08em;text-transform:uppercase">${c.category}</div>
+              <div class="unspoken-text">${escHtml(c.text)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+  } else {
+    unspokenEl.innerHTML = '';
+  }
+
+  // Meta bar
+  const allWarns = getAllWarnings(art.segments);
+  const meta = art.analysis.documentMeta || {};
+  document.getElementById('analysisMetaBar').innerHTML = `
+    <span class="badge badge-tone" style="color:${TONE_COLORS[snap.dominantTone]||'#a0a5c0'};border-color:${TONE_COLORS[snap.dominantTone]||'#a0a5c0'}30">◆ ${snap.dominantTone}</span>
+    ${allWarns.length ? `<span class="badge" style="background:rgba(242,107,107,0.1);color:#f26b6b;border:1px solid rgba(242,107,107,0.25)">⚑ ${allWarns.length} flag${allWarns.length>1?'s':''}</span>` : '<span class="badge badge-tone">✓ No flags</span>'}
+    <span class="badge badge-audience">${art.segments.length} segment${art.segments.length!==1?'s':''}</span>
+    ${meta.overallEscalationRisk === 'high' ? '<span class="badge" style="background:rgba(242,107,107,0.1);color:#f26b6b;border:1px solid rgba(242,107,107,0.25)">⚠ High Risk</span>' : ''}
+  `;
+
+  renderMessageInTab(state.currentTab);
+}
+
+function getAllWarnings(segments) {
+  const warns = [];
+  function walk(segs) {
+    segs.forEach(s => {
+      warns.push(...(s.meta.warnings || []));
+      if (s.children) walk(s.children);
+    });
+  }
+  walk(segments);
+  return warns;
+}
+
+function switchTab(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  renderMessageInTab(tab);
+}
+
+function renderMessageInTab(tab) {
+  const art = state.currentArtifact;
+  if (!art) return;
+  const container = document.getElementById('messageRender');
+  container.innerHTML = '';
+
+  art.segments.forEach(seg => {
+    const segDiv = document.createElement('div');
+    segDiv.style.marginBottom = '14px';
+
+    // Use children (phrases) for rendering
+    const phrases = seg.children || [seg];
+    phrases.forEach(phrase => {
+      const phraseEl = document.createElement('span');
+      phraseEl.className = 'phrase-tap';
+      phraseEl.onclick = () => openInspector(phrase);
+
+      const override = Object.assign({},
+        art.userOverrides[phrase.id] || {},
+        state.editedOverrides[phrase.id] || {}
+      );
+      const tone = override.tone || phrase.meta.tone;
+      const conf = override.certaintyBucket !== undefined ? override.certaintyBucket : phrase.meta.confidenceBucket;
+      const force = phrase.meta.forcefulness;
+      const intensity = state.visualIntensity / 100;
+      const emotIntensity = phrase.meta.intensity || 'low';
+      const sizeAdd = emotIntensity === 'high' ? 5 : emotIntensity === 'med' ? 2 : 0;
+      const baseSize = 14;
+
+      if (tab === 'raw') {
+        phraseEl.style.color = 'inherit';
+        phraseEl.style.fontSize = baseSize + 'px';
+      } else if (tab === 'tone') {
+        const toneColor = TONE_COLORS[tone] || '#a0a5c0';
+        phraseEl.style.color = toneColor;
+        phraseEl.style.fontSize = (baseSize + sizeAdd * intensity) + 'px';
+        phraseEl.style.fontWeight = force === 'high' ? '700' : force === 'med' ? '600' : '400';
+        phraseEl.style.textShadow = `0 0 ${8 * intensity}px ${toneColor}40`;
+      } else if (tab === 'intent') {
+        phraseEl.style.color = 'inherit';
+        phraseEl.style.fontSize = baseSize + 'px';
+        phraseEl.style.borderBottom = `2px solid ${TONE_COLORS[tone] || '#a0a5c0'}60`;
+        phraseEl.style.paddingBottom = '1px';
+      } else if (tab === 'risk') {
+        const risk = phrase.meta.escalationRisk;
+        const hasWarn = (phrase.meta.warnings || []).length > 0;
+        if (risk === 'high' || hasWarn) {
+          phraseEl.style.background = `rgba(242,107,107,${0.15 * intensity})`;
+          phraseEl.style.borderRadius = '3px';
+          phraseEl.style.padding = '1px 2px';
+          phraseEl.style.color = '#f26b6b';
+        } else if (risk === 'med') {
+          phraseEl.style.background = `rgba(245,196,106,${0.12 * intensity})`;
+          phraseEl.style.borderRadius = '3px';
+          phraseEl.style.padding = '1px 2px';
+          phraseEl.style.color = '#f5c46a';
+        }
+      }
+
+      // Render tokens
+      phrase.tokens.forEach(tok => {
+        const tokEl = document.createElement('span');
+        tokEl.className = 'token';
+        tokEl.textContent = tok.text + ' ';
+        phraseEl.appendChild(tokEl);
+      });
+
+      // Intent badge in intent tab
+      if (tab === 'intent') {
+        const act = override.dominantSpeechAct || phrase.meta.dominantSpeechAct;
+        const badge = document.createElement('span');
+        badge.className = 'speech-badge';
+        badge.textContent = act;
+        phraseEl.appendChild(badge);
+      }
+
+      // Confidence circle in non-raw tabs
+      if (tab !== 'raw') {
+        const cc = document.createElement('span');
+        cc.className = `conf-circle c${conf}`;
+        cc.style.fontSize = '9px';
+        cc.style.marginLeft = '2px';
+        cc.textContent = CONF_CIRCLES[conf];
+        phraseEl.appendChild(cc);
+      }
+
+      segDiv.appendChild(phraseEl);
+      segDiv.appendChild(document.createTextNode(' '));
+    });
+
+    container.appendChild(segDiv);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// INSPECTOR
+// ═══════════════════════════════════════════════════════════
+function openInspector(segment) {
+  state.inspectorSegment = segment;
+  const art = state.currentArtifact;
+  const _saved = (art && art.userOverrides[segment.id]) || {};
+  const _staged = state.editedOverrides[segment.id] || {};
+  const override = Object.assign({}, _saved, _staged);
+
+  document.getElementById('inspectorTitle').textContent = 'Segment Inspector';
+  document.getElementById('inspectorOriginal').textContent = segment.text;
+
+  const tone = override.tone || segment.meta.tone;
+  const acts = override.speechActs || segment.meta.speechActs;
+  const domAct = override.dominantSpeechAct || segment.meta.dominantSpeechAct;
+  const conf = override.certaintyBucket !== undefined ? override.certaintyBucket : segment.meta.certaintyBucket;
+  const warnings = segment.meta.warnings || [];
+
+  let html = `<div class="disclaimer-box" style="font-size:10px;margin-bottom:12px">
+    ◈ LLM inference — Claude's hypothesis about this phrase. You may override any value below.
+  </div>`;
+
+  html += `<div class="meta-row"><div class="meta-key">Intent Summary</div><div class="meta-val" style="color:var(--accent);font-size:11px;text-align:right">${escHtml(segment.meta.intentSummary || '')}</div></div>`;
+  html += `<div class="meta-row"><div class="meta-key">Speech Acts</div><div class="meta-val" style="color:var(--accent2)">${acts.join(', ')}</div></div>`;
+  html += `<div class="meta-row"><div class="meta-key">Dominant Act</div><div class="meta-val">${domAct}</div></div>`;
+  html += `<div class="meta-row"><div class="meta-key">Tone</div><div class="meta-val" style="color:${TONE_COLORS[tone]||'#a0a5c0'}">${tone}</div></div>`;
+  html += `<div class="meta-row"><div class="meta-key">Forcefulness</div><div class="meta-val">${segment.meta.forcefulness}</div></div>`;
+  html += `<div class="meta-row"><div class="meta-key">Emotional Intensity</div><div class="meta-val">${segment.meta.intensity || 'low'}</div></div>`;
+  html += `<div class="meta-row"><div class="meta-key">Clarity</div><div class="meta-val">${segment.meta.clarity || 'med'}</div></div>`;
+  html += `<div class="meta-row"><div class="meta-key">Confidence <span style="color:var(--text-muted);font-size:9px">(of interpretation)</span></div><div class="meta-val"><span class="conf-circle c${conf}">${CONF_CIRCLES[conf]}</span> ${['Very Low','Low','Moderate','High','Very High'][conf]}</div></div>`;
+
+  if (segment.meta.escalationRisk) {
+    const rColors = {low:'var(--accent)',med:'var(--warn)',high:'var(--danger)'};
+    html += `<div class="meta-row"><div class="meta-key">Escalation Risk</div><div class="meta-val" style="color:${rColors[segment.meta.escalationRisk]}">${segment.meta.escalationRisk}</div></div>`;
+  }
+
+  if (warnings.length > 0) {
+    html += `<div style="margin:14px 0 8px"><div class="form-label">Diagnostic Flags</div>`;
+    warnings.forEach((w, wi) => {
+      const isDismissed = (override.warnings && override.warnings[wi] && override.warnings[wi].dismissed);
+      const isAcknowledged = (override.warnings && override.warnings[wi] && override.warnings[wi].acknowledged);
+      const sevColor = w.severity === 'critical' ? '#f26b6b' : w.severity === 'warn' ? '#f5c46a' : '#6ac8f5';
+      html += `<div style="margin-bottom:10px;padding:10px;background:rgba(245,196,106,0.05);border:1px solid rgba(245,196,106,0.15);border-radius:8px">
+        <div class="warning-chip ${isDismissed?'dismissed':''}" style="color:${sevColor};border-color:${sevColor}40">${w.code.replace(/_/g,' ')}</div>
+        <div style="font-size:11px;color:var(--text-dim);font-family:var(--mono);margin-top:6px;line-height:1.5">${escHtml(w.explanation)}</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-sm btn-secondary" onclick="ackWarning(${wi})">${isAcknowledged ? '✓ Acknowledged' : 'Acknowledge'}</button>
+          <button class="btn btn-sm btn-danger" onclick="dismissWarning(${wi})">${isDismissed ? 'Restore' : 'Dismiss'}</button>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div class="divider"></div>`;
+  html += `<div class="form-label" style="margin-bottom:12px">Override Interpretations</div>`;
+
+  html += `<div class="edit-row"><label>Override Tone</label>
+    <select class="editable-val" id="edit_tone">
+      ${['calm','warm','neutral','tense','harsh','sad','fearful','joyful'].map(t =>
+        `<option value="${t}" ${t===tone?'selected':''}>${t}</option>`).join('')}
+    </select></div>`;
+
+  html += `<div class="edit-row"><label>Override Dominant Speech Act</label>
+    <select class="editable-val" id="edit_act">
+      ${SPEECH_ACTS.map(a => `<option value="${a}" ${a===domAct?'selected':''}>${a}</option>`).join('')}
+    </select></div>`;
+
+  html += `<div class="edit-row"><label>Override Confidence (0=very low … 4=very high)</label>
+    <select class="editable-val" id="edit_conf">
+      ${[0,1,2,3,4].map(c => `<option value="${c}" ${c===conf?'selected':''}>${CONF_CIRCLES[c]} — ${['Very Low','Low','Moderate','High','Very High'][c]}</option>`).join('')}
+    </select></div>`;
+
+  html += `<div style="height:16px"></div>
+    <button class="btn btn-primary btn-full" onclick="saveInspectorOverrides()">Save Overrides</button>
+    <div style="height:10px"></div>
+    <button class="btn btn-secondary btn-full" onclick="closeInspector()">Close</button>
+    <div style="height:24px"></div>`;
+
+  document.getElementById('inspectorBody').innerHTML = html;
+  document.getElementById('inspectorOverlay').classList.add('open');
+}
+
+function closeInspector(e) {
+  if (!e || e.target === document.getElementById('inspectorOverlay')) {
+    document.getElementById('inspectorOverlay').classList.remove('open');
+  }
+}
+
+function ackWarning(wi) {
+  if (!state.inspectorSegment) return;
+  const seg = state.inspectorSegment;
+  if (!state.editedOverrides[seg.id]) state.editedOverrides[seg.id] = {};
+  if (!state.editedOverrides[seg.id].warnings) state.editedOverrides[seg.id].warnings = {};
+  const cur = state.editedOverrides[seg.id].warnings[wi] || {};
+  state.editedOverrides[seg.id].warnings[wi] = { ...cur, acknowledged: true };
+  showToast('Warning acknowledged (unsaved)');
+  openInspector(seg);
+}
+
+function dismissWarning(wi) {
+  if (!state.inspectorSegment) return;
+  const seg = state.inspectorSegment;
+  if (!state.editedOverrides[seg.id]) state.editedOverrides[seg.id] = {};
+  if (!state.editedOverrides[seg.id].warnings) state.editedOverrides[seg.id].warnings = {};
+  const cur = state.editedOverrides[seg.id].warnings[wi] || {};
+  state.editedOverrides[seg.id].warnings[wi] = { ...cur, dismissed: !cur.dismissed };
+  showToast('Warning toggled (unsaved)');
+  openInspector(seg);
+}
+
+function saveInspectorOverrides() {
+  if (!state.inspectorSegment) return;
+  const seg = state.inspectorSegment;
+  if (!state.editedOverrides[seg.id]) state.editedOverrides[seg.id] = {};
+  state.editedOverrides[seg.id].tone = document.getElementById('edit_tone').value;
+  state.editedOverrides[seg.id].dominantSpeechAct = document.getElementById('edit_act').value;
+  state.editedOverrides[seg.id].certaintyBucket = parseInt(document.getElementById('edit_conf').value);
+  showToast('Overrides staged (unsaved until you tap Save ✓)');
+  document.getElementById('inspectorOverlay').classList.remove('open');
+  renderMessageInTab(state.currentTab);
+}
+
+// ═══════════════════════════════════════════════════════════
+// ARTIFACT MANAGEMENT
+// ═══════════════════════════════════════════════════════════
+function saveArtifact() {
+  if (!state.currentArtifact) return;
+  const art = state.currentArtifact;
+  art.updatedAt = new Date().toISOString();
+  Object.assign(art.userOverrides, state.editedOverrides);
+  state.editedOverrides = {};
+
+  state.artifacts[art.artifactId] = art;
+  const existing = state.artifactIndex.findIndex(i => i.id === art.artifactId);
+  const entry = {
+    id: art.artifactId,
+    title: art.originalText.slice(0, 50) + (art.originalText.length > 50 ? '…' : ''),
+    date: art.createdAt,
+    intent: art.analysis.intentSnapshot.text.slice(0, 70),
+    audience: art.audienceType,
+    tone: art.analysis.intentSnapshot.dominantTone
+  };
+  if (existing >= 0) state.artifactIndex[existing] = entry;
+  else state.artifactIndex.unshift(entry);
+
+  saveToStorage();
+  showToast('Artifact saved ✓');
+}
+
+function renderArtifactList() {
+  const list = document.getElementById('artifactList');
+  if (state.artifactIndex.length === 0) {
+    list.innerHTML = `<div class="artifact-empty"><div class="empty-icon">◎</div><strong>No analyses yet.</strong><br><br>Tap "New Analysis" to paste a message.<br>IFNode will surface the intent structure within.</div>`;
+    return;
+  }
+  list.innerHTML = state.artifactIndex.map(item => `
+    <div class="artifact-item" onclick="loadArtifact('${item.id}')">
+      <div class="artifact-item-title">${escHtml(item.title)}</div>
+      <div class="artifact-item-date">${new Date(item.date).toLocaleString()}</div>
+      <div class="artifact-item-preview">${escHtml(item.intent)}</div>
+      <div class="artifact-item-meta">
+        ${item.tone ? `<span class="badge badge-tone" style="color:${TONE_COLORS[item.tone]||'#a0a5c0'};border-color:${TONE_COLORS[item.tone]||'#a0a5c0'}30">◆ ${item.tone}</span>` : ''}
+        ${item.audience ? `<span class="badge badge-audience">${item.audience}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadArtifact(id) {
+  const art = state.artifacts[id];
+  if (!art) { showToast('Artifact not found'); return; }
+  state.currentArtifact = art;
+  state.currentTab = 'raw';
+  showScreen('screen-analysis');
+  renderAnalysis();
+}
+
+// ═══════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════
+function saveToStorage() {
+  try {
+    localStorage.setItem('ifnode_v5_index', JSON.stringify(state.artifactIndex));
+    for (let id in state.artifacts) {
+      localStorage.setItem('ifnode_v5_art_' + id, JSON.stringify(state.artifacts[id]));
+    }
+  } catch(e) { showToast('Storage error: ' + e.message); }
+}
+
+function loadFromStorage() {
+  try {
+    const idx = localStorage.getItem('ifnode_v5_index');
+    if (idx) state.artifactIndex = JSON.parse(idx);
+    for (let item of state.artifactIndex) {
+      const art = localStorage.getItem('ifnode_v5_art_' + item.id);
+      if (art) state.artifacts[item.id] = JSON.parse(art);
+    }
+  } catch(e) { console.error('Load error', e); }
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════════════════════════
+function exportAll() {
+  if (state.artifactIndex.length === 0) { showToast('No artifacts to export'); return; }
+  const data = state.artifactIndex.map(i => state.artifacts[i.id]).filter(Boolean);
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `IFNode_v5_export_${Date.now()}.json`;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  showToast('Exported ' + data.length + ' artifact(s)');
+}
+
+function importJSON() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        let data = JSON.parse(ev.target.result);
+        if (!Array.isArray(data)) data = [data];
+        let imported = 0;
+        data.forEach(art => {
+          if (!art.originalText) return;
+          if (state.artifacts[art.artifactId]) art.artifactId = uuid();
+          state.artifacts[art.artifactId] = art;
+          state.artifactIndex.unshift({
+            id: art.artifactId,
+            title: art.originalText.slice(0,50),
+            date: art.createdAt,
+            intent: art.analysis?.intentSnapshot?.text?.slice(0,70) || '',
+            audience: art.audienceType,
+            tone: art.analysis?.intentSnapshot?.dominantTone
+          });
+          imported++;
+        });
+        saveToStorage();
+        renderArtifactList();
+        showToast(`Imported ${imported} artifact(s)`);
+      } catch(err) { showToast('Import failed: invalid JSON'); }
+    };
+    reader.readAsText(file);
+  };
+  document.body.appendChild(input); input.click(); document.body.removeChild(input);
+}
+
+function clearAll() {
+  if (!confirm('Clear all saved artifacts? This cannot be undone.')) return;
+  state.artifacts = {}; state.artifactIndex = [];
+  localStorage.clear(); renderArtifactList();
+  showToast('All data cleared');
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  state.currentScreen = id;
+
+  const withNav = ['screen-home','screen-analysis','screen-settings'];
+  document.getElementById('bottomNav').style.display = withNav.includes(id) ? 'flex' : 'none';
+
+  document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.remove('active'));
+  const map = {'screen-home':'nav-home','screen-analysis':'nav-analysis','screen-settings':'nav-settings'};
+  if (map[id]) document.getElementById(map[id]).classList.add('active');
+
+  if (id === 'screen-home') renderArtifactList();
+  if (id === 'screen-analysis' && state.currentArtifact) renderAnalysis();
+}
+
+// ═══════════════════════════════════════════════════════════
+// DEMO
+// ═══════════════════════════════════════════════════════════
+function loadDemo() {
+  const demos = [
+    { audience: 'personal', text: `I don't even know how to say this. I've been thinking about it for weeks. I feel like we've been drifting apart and I'm scared that if we don't talk about it now, it might be too late. I'm not angry — I'm sad. I miss how things used to be between us. I think maybe we both just got too busy, but I need to know if you still want this. I'm not asking for a big dramatic conversation. Just honesty.` },
+    { audience: 'business', text: `I wanted to flag a concern before the deadline on Friday. The project deliverables are not where they need to be, and I'm worried we're going to miss the client's expectations. We must get the final report reviewed today — no exceptions. I've already looped in Sarah, but I need your sign-off immediately. If this slips, it could damage the relationship we've built with them. Please confirm you've received this.` },
+    { audience: 'family', text: `I feel really hurt by what happened at dinner last night. You always dismiss what I say in front of everyone, and it makes me feel invisible. I need you to stop doing that. Maybe you don't realize you're doing it, but it happens every single time we get together. I'm not trying to start a fight — I just want to feel respected.` }
+  ];
+  const d = demos[Math.floor(Math.random() * demos.length)];
+  const ta = document.getElementById('messageInput');
+  ta.value = d.text;
+  updateCharCount(ta);
+  document.getElementById('audienceType').value = d.audience;
+  showToast('Demo loaded — tap Analyze with Claude');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════
+function updateIntensity(val) {
+  state.visualIntensity = parseInt(val);
+  document.getElementById('intensityVal').textContent = val + '%';
+  if (state.currentScreen === 'screen-analysis') renderMessageInTab(state.currentTab);
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILITY
+// ═══════════════════════════════════════════════════════════
+function uuid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+function updateCharCount(el) {
+  const count = el.value.length;
+  document.getElementById('charCount').textContent = count;
+  if (count > 2000) el.value = el.value.slice(0, 2000);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════
+loadFromStorage();
+renderArtifactList();
+document.getElementById('bottomNav').style.display = 'flex';
+document.getElementById('nav-home').classList.add('active');
+</script>
+</body>
+</html>
